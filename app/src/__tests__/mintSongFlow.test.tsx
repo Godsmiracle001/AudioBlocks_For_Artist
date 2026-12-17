@@ -198,6 +198,7 @@ describe("MintSongButton", () => {
 
     render(<MintSongButton songId="song-1" />, { wrapper: Wrapper });
     fireEvent.click(screen.getByRole("button", { name: /mint on-chain/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /continue to freighter/i }));
 
     // Should show awaiting signature state
     await waitFor(() => {
@@ -246,6 +247,7 @@ describe("MintSongButton", () => {
 
     render(<MintSongButton songId="song-1" />, { wrapper: Wrapper });
     fireEvent.click(screen.getByRole("button", { name: /mint on-chain/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /continue to freighter/i }));
 
     // A submit response is not treated as ledger confirmation.
     await waitFor(() => {
@@ -301,6 +303,7 @@ describe("MintSongButton", () => {
 
     render(<MintSongButton songId="song-2" />, { wrapper: Wrapper });
     fireEvent.click(screen.getByRole("button", { name: /mint on-chain/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /continue to freighter/i }));
 
     // Should show rejected state
     await waitFor(() => {

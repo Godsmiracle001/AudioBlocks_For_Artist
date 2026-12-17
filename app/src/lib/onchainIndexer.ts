@@ -1,4 +1,5 @@
 import { createApiClient } from "@/api/axios";
+import { featureFlags } from "@/lib/featureFlags";
 import type { IndexedEvent, Pagination } from "@/types/generated/api";
 
 export type IndexedActivity = IndexedEvent;

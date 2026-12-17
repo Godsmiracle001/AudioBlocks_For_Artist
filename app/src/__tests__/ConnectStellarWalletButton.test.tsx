@@ -24,6 +24,8 @@ describe("ConnectStellarWalletButton", () => {
       restore: vi.fn(),
       disconnect: vi.fn(),
       signAndSubmit: vi.fn(),
+      connectionFailure: null,
+      connectionFailureMessage: "",
     });
 
     render(<ConnectStellarWalletButton />);
@@ -40,6 +42,8 @@ describe("ConnectStellarWalletButton", () => {
       restore: vi.fn(),
       disconnect: vi.fn(),
       signAndSubmit: vi.fn(),
+      connectionFailure: null,
+      connectionFailureMessage: "",
     });
 
     render(<ConnectStellarWalletButton />);
@@ -57,6 +61,8 @@ describe("ConnectStellarWalletButton", () => {
       restore: vi.fn(),
       disconnect,
       signAndSubmit: vi.fn(),
+      connectionFailure: null,
+      connectionFailureMessage: "",
     });
 
     render(<ConnectStellarWalletButton />);

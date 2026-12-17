@@ -150,7 +150,7 @@ describe("TransferSongButton", () => {
       target: { value: "not-a-valid-address" },
     });
     expect(button).toBeDisabled();
-    expect(screen.getByRole("alert")).toHaveTextContent(/valid stellar address/i);
+    expect(screen.getByRole("alert")).toHaveTextContent(/valid stellar public address/i);
 
     fireEvent.change(screen.getByPlaceholderText(/recipient/i), {
       target: { value: RECIPIENT },
@@ -281,6 +281,9 @@ describe("TransferSongButton", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /transfer song/i }));
 
+    await screen.findByRole("dialog", { name: /review transaction/i });
+    fireEvent.click(screen.getByRole("button", { name: /continue to freighter/i }));
+
     fireEvent.click(await screen.findByRole("button", { name: /retry submission/i }));
     await screen.findByText(/confirming on stellar/i);
 
@@ -323,6 +326,8 @@ describe("TransferSongButton", () => {
     fireEvent.click(button);
 
     await waitFor(() => expect(prepareMutateAsync).toHaveBeenCalledOnce());
+    await screen.findByRole("dialog", { name: /review transaction/i });
+    fireEvent.click(screen.getByRole("button", { name: /continue to freighter/i }));
     await screen.findByText(/confirming on stellar/i);
     expect(submitMutateAsync).toHaveBeenCalledOnce();
   });
@@ -363,7 +368,10 @@ describe("TransferSongButton", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /retry/i }));
 
-    await waitFor(() => expect(screen.getByText(/transferred successfully/i)).toBeInTheDocument());
+    await screen.findByRole("dialog", { name: /review transaction/i });
+    fireEvent.click(screen.getByRole("button", { name: /continue to freighter/i }));
+
+    await waitFor(() => expect(screen.getByText(/confirming on stellar/i)).toBeInTheDocument());
     expect(prepareMutateAsync).toHaveBeenCalledTimes(2);
     expect(mockSignTransactionXdr).toHaveBeenCalledTimes(2);
   });

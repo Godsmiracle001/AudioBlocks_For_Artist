@@ -8,7 +8,17 @@ function truncate(address: string) {
 }
 
 export default function ConnectStellarWalletButton() {
-  const { address, isConnecting, connect, disconnect } = useStellarWallet();
+  const {
+    address,
+    isConnecting,
+    connect,
+    disconnect,
+    connectionFailure,
+    connectionFailureMessage,
+  } = useStellarWallet();
+  const handleConnect = () => {
+    void connect();
+  };
 
   if (address) {
     return (
@@ -29,6 +39,7 @@ export default function ConnectStellarWalletButton() {
   return (
     <div className="space-y-3">
       <button
+        type="button"
         onClick={handleConnect}
         disabled={isConnecting}
         className={`${isConnecting ? "opacity-70 cursor-not-allowed" : ""} rounded-lg bg-[#D2045B] hover:bg-[#B8043F] text-white font-semibold px-6 py-2 transition-colors text-sm`}

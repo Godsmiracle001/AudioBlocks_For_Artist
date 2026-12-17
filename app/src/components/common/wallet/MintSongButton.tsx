@@ -7,7 +7,7 @@ import { analytics } from "@/lib/analytics";
 import { toast } from "sonner";
 import { classifyError } from "@/utils/errorRecovery";
 import { isFreighterAvailable, signTransactionXdr } from "@/lib/freighter";
-import { classifyFreighterError, type FreighterRecoveryState } from "@/lib/freighter";
+import type { FreighterRecoveryState } from "@/lib/freighter";
 import { explorerTxUrl } from "@/lib/horizon";
 import { useState, useEffect, useRef } from "react";
 import { Loader2, Check, AlertCircle } from "lucide-react";
@@ -19,6 +19,7 @@ import { useTransactionStatus } from "@/hooks/useTransactionStatus";
 import { transactionStorageKey } from "@/lib/transactionStatus";
 import { getActiveNetworkId } from "@/lib/stellarNetwork";
 import FreighterRecoveryNotice from "./FreighterRecoveryNotice";
+import { useTransactionSignReview } from "./TransactionSignReview";
 
 interface MintSongButtonProps {
   songId: string;
@@ -66,6 +67,7 @@ export default function MintSongButton({
     transactionStorageKey("mint", `${getActiveNetworkId()}:${songId}`)
   );
   const { requestReview, reviewDialog } = useTransactionSignReview();
+  const gasEstimate = fee.estimate ?? "unavailable";
 
   const [status, setStatus] = useState<MintStatus>("idle");
   const [errorMsg, setErrorMsg] = useState("");
@@ -183,14 +185,9 @@ export default function MintSongButton({
 
       if (
         freighterCheck.status === "mismatch" ||
-        freighterCheck.actual !== prepared.data.networkPassphrase
+        (freighterCheck.actual !== null &&
+          freighterCheck.actual !== prepared.data.networkPassphrase)
       ) {
-        setStatus("failed");
-        setErrorMsg(
-          `Freighter network mismatch. Expected ${prepared.data.networkPassphrase === "Test SDF Network ; September 2015" ? "Testnet" : "Mainnet"}.`
-        );
-      if (freighterCheck.status === "mismatch" ||
-        (freighterCheck.actual !== null && freighterCheck.actual !== prepared.data.networkPassphrase)) {
         setStatus("failed");
         setFreighterFailure("wrong-network");
         setFreighterFailureMessage(
@@ -225,12 +222,10 @@ export default function MintSongButton({
       } catch (signErr: unknown) {
         // A declined signature is a normal outcome, not a failure — see
         // app/src/utils/ERROR_RECOVERY.md.
-        const recoveryState = classifyFreighterError(signErr);
-        if (recoveryState !== "other") {
-          setStatus(recoveryState === "rejected" ? "rejected" : "failed");
-          setFreighterFailure(recoveryState);
-          setFreighterFailureMessage((signErr as Error).message);
-          analytics.mintFailed({ songId, reason: (signErr as Error).message });
+        const signPlan = classifyError(signErr);
+        if (signPlan.userRejected) {
+          setStatus("rejected");
+          analytics.mintFailed({ songId, reason: signPlan.message });
           return;
         }
         throw signErr;
@@ -243,14 +238,6 @@ export default function MintSongButton({
       pendingSubmission.current = submission;
       await submitSignedXdr(submission);
     } catch (err: unknown) {
-      const recoveryState = classifyFreighterError(err);
-      if (recoveryState !== "other") {
-        setFreighterFailure(recoveryState);
-        setFreighterFailureMessage((err as Error).message);
-        setStatus(recoveryState === "rejected" ? "rejected" : "failed");
-        analytics.mintFailed({ songId, reason: (err as Error).message });
-        return;
-      }
       const plan = classifyError(err);
       analytics.mintFailed({ songId, reason: plan.message });
 
@@ -375,17 +362,15 @@ export default function MintSongButton({
       <div className="flex flex-col gap-2 p-3 bg-zinc-900 border border-yellow-600/30 rounded-lg">
         <p className="text-xs text-yellow-500 font-medium">
           Freighter is on{" "}
-          {freighterCheck.actual === "Test SDF Network ; September 2015" ? "Testnet" : "Mainnet"};
+          {freighterCheck.actual === "Test SDF Network ; September 2015" ? "Testnet" : "Mainnet"}
+          {"; "}
           switch it to{" "}
-          {freighterCheck.expected === "Test SDF Network ; September 2015" ? "Testnet" : "Mainnet"}{" "}
+          {freighterCheck.expected === "Test SDF Network ; September 2015"
+            ? "Testnet"
+            : "Mainnet"}{" "}
           to continue.
         </p>
       </div>
-      <FreighterRecoveryNotice
-        state="wrong-network"
-        message={`Freighter is on ${freighterCheck.actual === "Test SDF Network ; September 2015" ? "Testnet" : "Mainnet"}; switch it to ${freighterCheck.expected === "Test SDF Network ; September 2015" ? "Testnet" : "Mainnet"}, then retry.`}
-        onRetry={handleMint}
-      />
     );
   }
 

@@ -17,9 +17,13 @@ const Provider = ({ children }: { children: ReactNode }) => {
       <ThemeProvider>
         <CurrencyPreferenceProvider>
           <StellarNetworkProvider>
-            <MotionConfig reducedMotion="user">
-              <PlaybackProvider>{children}</PlaybackProvider>
-            </MotionConfig>
+            <I18nProvider>
+              <SongProcessingProvider>
+                <MotionConfig reducedMotion="user">
+                  <PlaybackProvider>{children}</PlaybackProvider>
+                </MotionConfig>
+              </SongProcessingProvider>
+            </I18nProvider>
           </StellarNetworkProvider>
         </CurrencyPreferenceProvider>
       </ThemeProvider>

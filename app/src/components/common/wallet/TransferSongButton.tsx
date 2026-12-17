@@ -32,6 +32,7 @@ import { transactionStorageKey } from "@/lib/transactionStatus";
 import { getActiveNetworkId } from "@/lib/stellarNetwork";
 import { explorerTxUrl } from "@/lib/horizon";
 import FreighterRecoveryNotice from "./FreighterRecoveryNotice";
+import { useTransactionSignReview } from "./TransactionSignReview";
 import { validateStellarPublicKey } from "@/utils/stellarAddress";
 
 interface TransferSongButtonProps {
@@ -64,6 +65,7 @@ export default function TransferSongButton({ songId }: TransferSongButtonProps) 
   const prepareMutation = usePrepareSongTransfer(songId);
   const submitMutation = useSubmitSongTransfer(songId);
   const fee = useEstimatedFee();
+  const gasEstimate = fee.estimate ?? "unavailable";
   const canSubmit = !fee.isLoading && !fee.error && fee.estimate !== null;
   const transaction = useTransactionStatus(
     transactionStorageKey("transfer", `${getActiveNetworkId()}:${songId}`)
@@ -164,9 +166,11 @@ export default function TransferSongButton({ songId }: TransferSongButtonProps) 
       submitLock.current
     )
       return;
+    submitLock.current = true;
     const available = await isFreighterAvailable();
     if (!available) {
       setFreighterFailure("missing");
+      submitLock.current = false;
       return;
     }
 
@@ -176,7 +180,6 @@ export default function TransferSongButton({ songId }: TransferSongButtonProps) 
     setFreighterFailureMessage("");
     analytics.mintStarted({ songId, walletAddress: address });
 
-    submitLock.current = true;
     transaction.clear();
     try {
       const available = await isFreighterAvailable();
